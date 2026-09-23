@@ -1,0 +1,640 @@
+{
+  "info": {
+    "_postman_id": "gridpulse-smartgrid-review-1",
+    "name": "PS041: Smart Grid - Review 1 Demo Collection",
+    "description": "GridPulse Energy Analytics - Enterprise Smart Grid Energy Telemetry & Anomaly Monitoring System. College Review 1 Demonstration Collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gateway_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "eureka_url",
+      "value": "http://localhost:9000",
+      "type": "string"
+    },
+    {
+      "key": "user_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Service Discovery (Eureka)",
+      "item": [
+        {
+          "name": "1.1 Check Eureka Dashboard UI",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{eureka_url}}",
+              "host": [
+                "{{eureka_url}}"
+              ]
+            },
+            "description": "Opens Eureka Discovery Server dashboard displaying all 5 registered microservices (UP_5_)."
+          }
+        },
+        {
+          "name": "1.2 Get Registered Applications JSON",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{eureka_url}}/eureka/apps",
+              "host": [
+                "{{eureka_url}}"
+              ],
+              "path": [
+                "eureka",
+                "apps"
+              ]
+            },
+            "description": "Fetches machine-readable list of instances registered in Eureka (AUTH-SERVICE, METER-SERVICE, USAGE-SERVICE, ALERT-SERVICE, API-GATEWAY)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Authentication (Auth Service via Gateway)",
+      "item": [
+        {
+          "name": "2.1 Register Standard User (ROLE: USER)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('user_token', jsonData.token);",
+                  "    console.log('Saved user_token: ' + jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"student_user\",\n  \"email\": \"student@gridpulse.edu\",\n  \"password\": \"password123\",\n  \"role\": \"USER\"\n}"
+            },
+            "url": {
+              "raw": "{{gateway_url}}/auth/register",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registers a new consumer/operator with role USER. Passwords stored using BCrypt."
+          }
+        },
+        {
+          "name": "2.2 Register Administrator (ROLE: ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('admin_token', jsonData.token);",
+                  "    console.log('Saved admin_token: ' + jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"faculty_admin\",\n  \"email\": \"faculty@gridpulse.edu\",\n  \"password\": \"admin123\",\n  \"role\": \"ADMIN\"\n}"
+            },
+            "url": {
+              "raw": "{{gateway_url}}/auth/register",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Registers an enterprise system administrator with role ADMIN."
+          }
+        },
+        {
+          "name": "2.3 Login as Standard User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('user_token', jsonData.token);",
+                  "    console.log('Updated user_token: ' + jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"student_user\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{gateway_url}}/auth/login",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Authenticates user against PostgreSQL users table, verifies BCrypt hash, issues signed HMAC-SHA512 JWT."
+          }
+        },
+        {
+          "name": "2.4 Login as Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('admin_token', jsonData.token);",
+                  "    console.log('Updated admin_token: ' + jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"faculty_admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{gateway_url}}/auth/login",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Authenticates admin and returns JWT with role ADMIN claim."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Gateway Security & RBAC Enforcement",
+      "item": [
+        {
+          "name": "3.1 Missing Token -> Expect 401 Unauthorized",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway_url}}/meters",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "meters"
+              ]
+            },
+            "description": "Demonstrates security filter: Accessing protected /meters endpoint without Authorization header returns 401 Unauthorized."
+          }
+        },
+        {
+          "name": "3.2 Invalid Token -> Expect 401 Unauthorized",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer this_is_a_tampered_invalid_token"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_url}}/meters",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "meters"
+              ]
+            },
+            "description": "Demonstrates JWT signature verification: Cryptographically invalid token returns 401 Unauthorized."
+          }
+        },
+        {
+          "name": "3.3 Role Violation: USER creates Meter -> Expect 403 Forbidden",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"meterNumber\": \"M900\",\n  \"location\": \"Unauthorized Area\",\n  \"owner\": \"Hacker\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{gateway_url}}/meters",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "meters"
+              ]
+            },
+            "description": "Demonstrates Role-Based Access Control: Regular USER token attempting to register a meter gets rejected with 403 Forbidden."
+          }
+        },
+        {
+          "name": "3.4 Role Permitted: ADMIN creates Meter -> Expect 201 Created",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"meterNumber\": \"M601\",\n  \"location\": \"Regional Substation Gamma\",\n  \"owner\": \"GridPulse Operations\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{gateway_url}}/meters",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "meters"
+              ]
+            },
+            "description": "Demonstrates Admin authorization: ADMIN token successfully registers a new smart meter (201 Created)."
+          }
+        },
+        {
+          "name": "3.5 Authorized Read: Get All Meters -> Expect 200 OK",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_url}}/meters",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "meters"
+              ]
+            },
+            "description": "Demonstrates authorized read: Valid token (USER or ADMIN) can list smart meters."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Smart Meter Telemetry (Meter Service)",
+      "item": [
+        {
+          "name": "4.1 Ingest Telemetry Reading (Meter 1)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consumption\": 48.75,\n  \"voltage\": 230.5,\n  \"current\": 12.4,\n  \"powerFactor\": 0.95\n}"
+            },
+            "url": {
+              "raw": "{{gateway_url}}/meters/1/readings",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "meters",
+                "1",
+                "readings"
+              ]
+            },
+            "description": "Records real-time energy telemetry (consumption in kWh, voltage, current, power factor) into PostgreSQL meter_readings table."
+          }
+        },
+        {
+          "name": "4.2 Get Readings for Meter 1",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_url}}/meters/1/readings",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "meters",
+                "1",
+                "readings"
+              ]
+            },
+            "description": "Returns time-series telemetry data recorded for smart meter ID 1."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Usage Analytics (OpenFeign Communication)",
+      "item": [
+        {
+          "name": "5.1 Daily Aggregated Consumption",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_url}}/usage/1/daily",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "usage",
+                "1",
+                "daily"
+              ]
+            },
+            "description": "UsageService calls MeterService via OpenFeign over Eureka, computing daily total and peak consumption."
+          }
+        },
+        {
+          "name": "5.2 Weekly Aggregated Consumption",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_url}}/usage/1/weekly",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "usage",
+                "1",
+                "weekly"
+              ]
+            },
+            "description": "Computes 7-day rolling window analytics via OpenFeign inter-service communication."
+          }
+        },
+        {
+          "name": "5.3 Monthly Aggregated Consumption",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_url}}/usage/1/monthly",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "usage",
+                "1",
+                "monthly"
+              ]
+            },
+            "description": "Computes 30-day aggregate consumption and cost projection."
+          }
+        },
+        {
+          "name": "5.4 Comprehensive Usage Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_url}}/usage/1/summary",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "usage",
+                "1",
+                "summary"
+              ]
+            },
+            "description": "Provides full analytical rollup: reading count, total kWh, average kWh, peak kWh, and estimated grid cost."
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Anomaly Alerts (Alert Service)",
+      "item": [
+        {
+          "name": "6.1 Report Anomaly / Threshold Breach",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"meterId\": 1,\n  \"threshold\": 45.00,\n  \"actualConsumption\": 78.50,\n  \"message\": \"Critical Overload: Meter 1 exceeded safety threshold of 45.0 kWh!\"\n}"
+            },
+            "url": {
+              "raw": "{{gateway_url}}/alerts",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "alerts"
+              ]
+            },
+            "description": "Creates an OPEN anomaly alert in PostgreSQL alerts table when power consumption breaches threshold."
+          }
+        },
+        {
+          "name": "6.2 List All System Alerts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_url}}/alerts",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "alerts"
+              ]
+            },
+            "description": "Retrieves all anomaly alerts across all registered smart meters."
+          }
+        },
+        {
+          "name": "6.3 Resolve Alert as USER -> Expect 403 Forbidden",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_url}}/alerts/1/resolve",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "alerts",
+                "1",
+                "resolve"
+              ]
+            },
+            "description": "Demonstrates security policy: Only ADMIN can resolve system anomaly alerts. USER token is rejected with 403 Forbidden."
+          }
+        },
+        {
+          "name": "6.4 Resolve Alert as ADMIN -> Expect 200 OK",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway_url}}/alerts/1/resolve",
+              "host": [
+                "{{gateway_url}}"
+              ],
+              "path": [
+                "alerts",
+                "1",
+                "resolve"
+              ]
+            },
+            "description": "Demonstrates alert resolution: ADMIN changes status to RESOLVED."
+          }
+        }
+      ]
+    }
+  ]
+}
