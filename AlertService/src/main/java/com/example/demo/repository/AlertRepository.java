@@ -11,4 +11,5 @@ public interface AlertRepository extends JpaRepository<Alert, Long> {
     List<Alert> findByMeterIdOrderByCreatedAtDesc(String meterId);
     List<Alert> findByStatusOrderByCreatedAtDesc(String status);
     List<Alert> findAllByOrderByCreatedAtDesc();
+ // This method
 }
